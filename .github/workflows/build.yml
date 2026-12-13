@@ -1,0 +1,81 @@
+name: Build TealForge APK
+
+on:
+  push:
+    branches: [tealforge]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Termux build submodules
+        run: git submodule update --init --depth 1 termux-am termux-terminal-emulator
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agy_ide_bridge/go.mod
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          mkdir -p ci
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee ci/build.log
+
+      - name: Unit tests
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --continue 2>&1 | tee ci/test.log
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/*.apk out/
+          (cd out && sha256sum *.apk | tee SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tealforge-debug-apk
+          path: out/
+
+      - name: Publish test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "tealforge-build-${{ github.run_number }}" out/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "TealForge debug build ${{ github.run_number }}" \
+            --notes "Debug APK from ${GITHUB_SHA}. Unit tests: ${{ steps.tests.outcome }}. Source: this repository at that commit (GPL-3.0-or-later)."
+
+      - name: Save logs to the ci-logs branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ job.status }}
+        run: |
+          mkdir -p /tmp/logs
+          { echo "sha=$GITHUB_SHA"; echo "run=${{ github.run_number }}"; echo "job=$JOB"; echo "tests=${{ steps.tests.outcome }}"; } > /tmp/logs/status.txt
+          [ -f ci/build.log ] && { grep -nE '^e:|FAILED|What went wrong|error:' ci/build.log | head -300 > /tmp/logs/errors.txt || true; tail -n 400 ci/build.log > /tmp/logs/build-tail.log; }
+          [ -f ci/test.log ] && { grep -nE '^e:|FAILED|Tests? completed|What went wrong' ci/test.log | head -200 > /tmp/logs/test-summary.txt || true; }
+          [ -f out/SHA256SUMS ] && cp out/SHA256SUMS /tmp/logs/
+          cd /tmp/logs
+          git init -q -b ci-logs
+          git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Logs of run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-logs
