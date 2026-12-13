@@ -1,16 +1,32 @@
+<p align="center"><img src="docs/tealforge-logo.png" width="112" alt="TealForge logo"></p>
+
 # TealForge IDE
 
 An AI development workspace for Android: coding agents, a Linux terminal, a code editor with Git,
 and your own AI API providers. TealForge is a modified version of
 [AntiGem](https://github.com/antigem/antigem) (GPL-3.0-or-later). See [NOTICE.md](NOTICE.md).
 
+**[Download the APK (1.0.0 test build)](https://github.com/exeHorizon423/antigem/releases/download/tealforge-build-3/TealForge-debug.apk)**
+· [All releases](https://github.com/exeHorizon423/antigem/releases)
+
 **Status: test build. It compiles in CI, but it has not yet been run on a phone or emulator.**
 
-## বাংলায় ইনস্টল করার নিয়ম
-1. ফোনের ব্রাউজারে এই রিপোজিটরির **Releases** পেজ খুলুন।
-2. সবচেয়ে নতুন `TealForge-debug.apk` ডাউনলোড করুন।
-3. খোলার সময় Android অনুমতি চাইলে "Install unknown apps" চালু করুন।
-4. প্রথমবার **Explore the app** বেছে নিলে কোনো লিনাক্স ডাউনলোড হবে না।
+## বাংলায় পরিচিতি
+
+TealForge হলো Android ফোনের জন্য একটা AI ডেভেলপমেন্ট অ্যাপ। এতে আছে:
+
+- নিজের API key দিয়ে AI মডেলের সাথে চ্যাট (লিনাক্স ছাড়াই)
+- কোডিং এজেন্ট, টার্মিনাল, কোড এডিটর আর Git (লিনাক্স ইনস্টল করার পর)
+- Ubuntu (root ছাড়া PRoot, বা rooted ফোনে chroot)
+
+**ইনস্টল করবেন যেভাবে**
+
+1. ওপরের **Download the APK** লিঙ্কে চাপুন (প্রায় ৭৯ MB)।
+2. খোলার সময় Android অনুমতি চাইলে "Install unknown apps" চালু করুন।
+3. প্রথমবার **Explore the app** বেছে নিলে কোনো লিনাক্স ডাউনলোড হবে না।
+4. লিনাক্স লাগলে ড্যাশবোর্ডের **Environments** থেকে ইনস্টল করুন।
+
+> এটা টেস্ট বিল্ড। এখনো কোনো ফোনে চালিয়ে দেখা হয়নি।
 
 ## Install
 Download `TealForge-debug.apk` from the newest release, check it against `SHA256SUMS`, and allow
