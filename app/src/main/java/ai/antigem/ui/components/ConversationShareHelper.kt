@@ -136,8 +136,8 @@ object ConversationShareHelper {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/octet-stream"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "$title (AntiGem Trajectory)")
-                putExtra(Intent.EXTRA_TEXT, "AntiGem Chat Trajectory: $title")
+                putExtra(Intent.EXTRA_SUBJECT, "$title (TealForge Trajectory)")
+                putExtra(Intent.EXTRA_TEXT, "TealForge Chat Trajectory: $title")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -179,7 +179,7 @@ object ConversationShareHelper {
                 targetFile.writeBytes(bytes)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed saving to Downloads/AntiGem/Exports: ${e.message}", e)
+            Log.e(TAG, "Failed saving to Downloads/TealForge/Exports: ${e.message}", e)
         }
         return fileName
     }

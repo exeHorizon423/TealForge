@@ -39,7 +39,7 @@ object ChrootManager {
     private const val KEY_EXIT = "exit_behavior"
     private const val KEY_BRIDGE_UNPACKED = "linux_bridge_unpacked_for"
 
-    const val BASE_DIR = "/data/local/antigem"
+    const val BASE_DIR = "/data/local/tealforge"
     const val LEGACY_DIR = "/data/local/ubuntu"
     const val BRIDGE_IN_CHROOT = "/usr/local/bin/agy_ide_bridge"
     private const val CTL_ASSET = "chroot/chrootctl.sh"
@@ -111,7 +111,7 @@ object ChrootManager {
     private fun saveInstalls(context: Context, list: List<ChrootInstall>) {
         _installs.value = list
         prefs(context).edit().putString(KEY_INSTALLS, ChrootInstall.listToJson(list)).apply()
-        // the file picker's "AntiGem Ubuntu" location follows the installs
+        // the file picker's "TealForge Ubuntu" location follows the installs
         ai.antigem.data.files.AntiGemDocumentsProvider.notifyRootsChanged(context)
     }
 
@@ -164,7 +164,7 @@ object ChrootManager {
      */
     fun leaveIfNotInThisBuild(context: Context) {
         if (ai.antigem.BuildConfig.HAS_CHROOT || !AuthPreferences(context).isChrootModeSync()) return
-        Log.i(TAG, "this build has no Ubuntu chroot: the phone runs on AntiGem's environment again")
+        Log.i(TAG, "this build has no Ubuntu chroot: the phone runs on TealForge's environment again")
         runBlocking { useTermux(context) }
     }
 
@@ -304,7 +304,7 @@ object ChrootManager {
         val process = try {
             ProcessBuilder("su", "-c", line).start()
         } catch (e: IOException) {
-            return@withContext SuResult(-1, emptyList(), "su is not available: this phone is not rooted, or AntiGem has no root access")
+            return@withContext SuResult(-1, emptyList(), "su is not available: this phone is not rooted, or TealForge has no root access")
         }
         val out = Collections.synchronizedList(mutableListOf<String>())
         val err = StringBuffer()
@@ -371,7 +371,7 @@ object ChrootManager {
 
     // ------------------------------------------------------------------ discovery
 
-    /** Looks for rootfs folders on the phone (the registry, the folders in /data/local/antigem, the first version's folder, [extraPath]). */
+    /** Looks for rootfs folders on the phone (the registry, the folders in /data/local/tealforge, the first version's folder, [extraPath]). */
     suspend fun scan(context: Context, extraPath: String? = null): List<ChrootFound> {
         init(context)
         val args = mutableListOf("scan")
@@ -863,7 +863,7 @@ object ChrootManager {
     }
 
     /**
-     * A clean image for the "AntiGem Ubuntu (prebuilt)" source: [ChrootInstaller.prebuiltAsset] plus its .sha256,
+     * A clean image for the "TealForge Ubuntu (prebuilt)" source: [ChrootInstaller.prebuiltAsset] plus its .sha256,
      * created in the folder [treeUri] the user picked.
      */
     suspend fun exportCleanImage(context: Context, install: ChrootInstall, treeUri: Uri, totalKbHint: Long?, onLine: (String) -> Unit): SuResult {

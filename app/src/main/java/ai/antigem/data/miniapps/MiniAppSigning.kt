@@ -315,8 +315,8 @@ object MiniAppKeyBackup {
             }
             val r = context.contentResolver
             val uri = r.insert(android.provider.MediaStore.Downloads.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY), values)
-                ?: throw MiniAppError("InvalidStateError", "Couldn't create the file in Download/AntiGem")
-            r.openOutputStream(uri)?.use { it.write(bytes) } ?: throw MiniAppError("InvalidStateError", "Couldn't write Download/AntiGem/$name")
+                ?: throw MiniAppError("InvalidStateError", "Couldn't create the file in Download/TealForge")
+            r.openOutputStream(uri)?.use { it.write(bytes) } ?: throw MiniAppError("InvalidStateError", "Couldn't write Download/TealForge/$name")
             values.clear(); values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
             r.update(uri, values, null, null)
             // the name it really got (Android adds " (1)" when one exists)

@@ -112,7 +112,8 @@ class AppUpdateManager(private val context: Context) {
         forceCheck: Boolean = false
     ): Result<AppUpdateInfo?> = withContext(Dispatchers.IO) {
         // a debug build is its own app (ai.antidev, debug key): a release APK can't install over it, so it never checks
-        if (BuildConfig.DEBUG) return@withContext Result.failure(Exception("Update checks are off in debug builds."))
+        // TealForge publishes no update feed yet; AntiGem's would offer AntiGem's own APKs
+        if (versionJsonUrl == DEFAULT_VERSION_URL) return@withContext Result.failure(Exception("Update checks are not set up for TealForge."))
         try {
             val request = Request.Builder()
                 .url(versionJsonUrl)
@@ -235,7 +236,7 @@ class AppUpdateManager(private val context: Context) {
             }.distinct()
             val url = versions.map { apkUrl(it, "-chroot") }.firstOrNull { isPublished(it) }
             if (url != null) Result.success(url)
-            else Result.failure(Exception("The chroot build of AntiGem ${versions.first()} is not on GitHub yet. Try again later, or open the releases page."))
+            else Result.failure(Exception("The chroot build of TealForge ${versions.first()} is not on GitHub yet. Try again later, or open the releases page."))
         } catch (e: Exception) {
             Log.e(TAG, "Chroot build lookup failed: ${e.message}", e)
             Result.failure(e)

@@ -321,7 +321,7 @@ object ThemeTokens {
 /** The themes that come with the app. */
 object BuiltInThemes {
     const val LIGHT_DEFAULT = "antigem_light"
-    const val DARK_DEFAULT = "discord"
+    const val DARK_DEFAULT = "tealforge"
     /** The original AntiGem dark look (no longer the default; the id stays so a saved choice still finds it). */
     private const val ANTIGEM_DARK = "antigem_dark"
 
@@ -453,8 +453,18 @@ object BuiltInThemes {
         return AppTheme(id = id, name = name, dark = dark, about = about, builtIn = true, colors = m)
     }
 
+    /** TealForge's own dark look: deep blue-black surfaces with teal and cyan accents. */
+    private fun tealForge() = seeded(
+        id = "tealforge", name = "TealForge", about = "Deep blue-black with teal and cyan accents.", dark = true,
+        bg = 0xFF071013, surface = 0xFF0B171B, card = 0xFF102126, variant = 0xFF152A30, text = 0xFFE6F6F5, muted = 0xFF8FB0B3,
+        primary = 0xFF14B8A6, secondary = 0xFF0891B2, tertiary = 0xFF22D3EE, success = 0xFF34D399, warning = 0xFFFBBF24,
+        danger = 0xFFF87171, info = 0xFF38BDF8, codeBg = 0xFF050C0E,
+        syntax = listOf(0xFF22D3EE, 0xFF5EEAD4, 0xFFA7F3D0, 0xFFFBBF24, 0xFF5B7C80, 0xFF7DD3FC, 0xFFF9A8D4, 0xFFB6D4D6)
+    )
+
     val all: List<AppTheme> by lazy {
         listOf(
+            tealForge(),
             // light, best first: the first is the default and the first RECOMMENDED_COUNT are marked as recommended. The
             // themes with a wallpaper come right after the default (TEST)
             antigem(false),

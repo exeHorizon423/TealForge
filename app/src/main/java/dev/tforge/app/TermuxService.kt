@@ -1,4 +1,4 @@
-package ai.antigem.app
+package dev.tforge.app
 
 import ai.antigem.data.service.AntiGemService
 

@@ -220,6 +220,8 @@ class MainActivity : ComponentActivity() {
 
             val requestedMode by chatViewModel.requestedViewMode.collectAsState()
             val initialViewMode = remember {
+                // opened for a page (a widget, a notification): go there, not to the dashboard
+                if (chatViewModel.requestedViewMode.value != null) ai.antigem.forge.ForgeNav.hide()
                 when (chatViewModel.requestedViewMode.value) {
                     "IDE" -> AppViewMode.IDE
                     "TERMINAL" -> AppViewMode.TERMINAL
@@ -247,6 +249,7 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(requestedMode) {
                 requestedMode?.let { mode ->
+                    if (mode == "DASHBOARD") ai.antigem.forge.ForgeNav.open() else ai.antigem.forge.ForgeNav.hide()
                     when (mode) {
                         "IDE" -> {
                             previousViewMode = currentViewMode
@@ -440,7 +443,8 @@ class MainActivity : ComponentActivity() {
             }
 
             var showPermissionsDialog by remember {
-                mutableStateOf(!ai.antigem.ui.components.PermissionUtils.hasNotificationPermission(context))
+                // asked once, in the first-launch setup; never again on every start
+                mutableStateOf(false)
             }
 
             var isInstalledState by remember {
@@ -455,8 +459,7 @@ class MainActivity : ComponentActivity() {
             // After the first setup, the install screen again only for someone who has nothing installed and didn't pick
             // something else in the setup (skip, a server, a PC). Remote mode runs everything on the server: nothing to
             // install on the phone.
-            val showFullScreenInstaller = setupDone && !isInstalledState && !hasSkippedInstaller &&
-                !ai.antigem.data.preferences.AuthPreferences.currentRemoteMode && ai.antigem.ui.onboarding.FirstSetup.linux == null
+            val showFullScreenInstaller = false
             // the welcome page's "newer version" card opened the update dialog
             var setupUpdateOpen by remember { mutableStateOf(false) }
 
@@ -491,7 +494,6 @@ class MainActivity : ComponentActivity() {
                             onOpenUpdate = { setupUpdateOpen = true },
                             onFinished = { linux ->
                                 // what the setup did: notifications allowed, Linux installed (or another choice made)
-                                showPermissionsDialog = !ai.antigem.ui.components.PermissionUtils.hasNotificationPermission(context)
                                 isInstalledState = ai.antigem.data.local.LocalEnvironmentManager.isInstalled(context)
                                 hasSkippedInstaller = true
                                 when (linux) {
@@ -542,6 +544,7 @@ class MainActivity : ComponentActivity() {
                             onLater = { hasSkippedInstaller = true }
                         )
                     } else {
+                        BackHandler(enabled = currentViewMode == AppViewMode.CHAT) { ai.antigem.forge.ForgeNav.open() }
                         BackHandler(enabled = currentViewMode != AppViewMode.CHAT && currentViewMode != AppViewMode.BROWSER) {
                             currentViewMode =
                                 if (previousViewMode != currentViewMode && previousViewMode != AppViewMode.BROWSER) previousViewMode else AppViewMode.CHAT
@@ -1258,12 +1261,8 @@ class MainActivity : ComponentActivity() {
                                 // another chat needs you or has finished: a small banner at the top
                                 ai.antigem.ui.attention.AttentionBanner()
 
-                                // the "Is AntiGem being good to you?" ask (Settings → Donate): after a reply finishes, days
+                                // the "Is TealForge being good to you?" ask (Settings → Donate): after a reply finishes, days
                                 // into using the app, at most twice in all; nothing at start-up
-                                ai.antigem.ui.donate.DonateAskHost(
-                                    prefs = chatViewModel.authPreferences,
-                                    working = chatViewModel.isCurrentChatActivelyRunning
-                                )
 
                                 // Global Network Inspector Dialog
                                 if (showNetworkInspectorDialog) {
@@ -1271,6 +1270,8 @@ class MainActivity : ComponentActivity() {
                                         onDismiss = { showNetworkInspectorDialog = false }
                                     )
                                 }
+
+                                ai.antigem.forge.ui.ForgeHost(chatViewModel)
 
                                 // The start-up notices, one at a time, a moment apart, never over another dialog (and never during
                                 // the first setup, which is on screen instead): the app's update, beta updates turned off, the
@@ -1300,8 +1301,6 @@ class MainActivity : ComponentActivity() {
                                     showBetaOffNotice -> "beta_off"
                                     settingsResetNotice -> "settings_reset"
                                     languageUpdateOffer != null -> "language"
-                                    !securityReviewDone && "security" !in answeredNotices -> "security"
-                                    !launcherQuestionDone && "terminal_icon" !in answeredNotices -> "terminal_icon"
                                     else -> null
                                 }
                                 var shownNotice by remember { mutableStateOf<String?>(null) }

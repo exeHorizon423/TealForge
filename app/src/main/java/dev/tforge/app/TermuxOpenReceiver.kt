@@ -1,4 +1,4 @@
-package ai.antigem.app
+package dev.tforge.app
 
 import android.content.BroadcastReceiver
 import android.content.Context

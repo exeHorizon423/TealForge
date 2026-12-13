@@ -177,7 +177,7 @@ object ConversationExportHelper {
                 return Triple(fileUri, mimeType, fileName)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed saving to AntiGem/Exports: ${e.message}", e)
+            Log.e(TAG, "Failed saving to TealForge/Exports: ${e.message}", e)
             return Triple(null, mimeType, fileName)
         }
     }

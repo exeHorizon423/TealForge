@@ -121,7 +121,7 @@ require(chrootProp == null || chrootProp == "true" || chrootProp == "false") { "
 fun hasChroot(buildType: String): Boolean = isX86 || when (chrootProp) {
     "true" -> true
     "false" -> false
-    else -> buildType == "debug"
+    else -> true
 }
 // The Network Interceptor engine (../netcap, Go, ~7.5 MB) is downloaded by the app the first time it is used, so most
 // users never carry it. netcap/release.json has its version; the release workflow (scripts/netcap_release/netcap_release.sh
@@ -161,7 +161,7 @@ android {
     compileSdkMinor = 1
     ndkVersion = libs.versions.androidNdk.get()
     defaultConfig {
-        applicationId = "ai.antigem"
+        applicationId = "dev.tforge"
         minSdk = 24
         targetSdk = 28
         versionCode = appVersionCode
@@ -189,11 +189,20 @@ android {
     if (isBetaBuild) sourceSets.getByName("release").res.srcDir("src/beta/res")
 
     signingConfigs {
+        // A public TEST key, kept in the repository on purpose so each CI debug APK installs over the last one.
+        // It proves nothing about who built an APK. Never use it for a release.
+        getByName("debug") {
+            storeFile = file("tealforge-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
+            // supplied at build time; no key or password is kept in the repository
             storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "antigem"
-            keyPassword = "123456"
+            storePassword = System.getenv("TF_STORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("TF_KEY_ALIAS") ?: "tealforge"
+            keyPassword = System.getenv("TF_KEY_PASSWORD") ?: ""
         }
     }
 
@@ -201,16 +210,16 @@ android {
     // release (ai.antigem) 1236/1237/8767, debug (ai.antidev, see androidComponents below) 1238/1239/8768
     buildTypes {
         debug {
-            buildConfigField("int", "BRIDGE_PORT", "1238")
-            buildConfigField("int", "HUB_PORT", "1239")
-            buildConfigField("int", "BROWSER_MCP_PORT", "8768")
+            buildConfigField("int", "BRIDGE_PORT", "1250")
+            buildConfigField("int", "HUB_PORT", "1251")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8770")
             // the Linux bridge for the Ubuntu chroot is packed (see hasChroot)
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("debug")}")
         }
         release {
-            buildConfigField("int", "BRIDGE_PORT", "1236")
-            buildConfigField("int", "HUB_PORT", "1237")
-            buildConfigField("int", "BROWSER_MCP_PORT", "8767")
+            buildConfigField("int", "BRIDGE_PORT", "1250")
+            buildConfigField("int", "HUB_PORT", "1251")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8770")
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("release")}")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -224,7 +233,7 @@ android {
 
     base {
         // antiGem, antiGem-chroot or antiGem-x86_64
-        archivesName.set("antiGem$apkSuffix")
+        archivesName.set("TealForge$apkSuffix")
     }
 
     compileOptions {
@@ -1149,8 +1158,7 @@ androidComponents {
         // have the length of com.termux (10): the Termux packages are rewritten for it byte for byte.
         // TEMPORARY: x86_64 debug builds stay ai.antigem while the x86_64 rootfs is made on the emulator (its backup
         // must have ai.antigem paths). Remove `&& !isX86` once that rootfs is hosted.
-        if (variant.buildType == "debug" && !isX86) variant.applicationId.set("ai.antidev")
-
+    
         val amBuildType = if (variant.buildType == "release") "release" else "debug"
         val termuxAm = tasks.register<TermuxAmAssetTask>("termuxAm${variant.name.replaceFirstChar { it.uppercase() }}") {
             dependsOn(":termux-am:assemble${amBuildType.replaceFirstChar { it.uppercase() }}")

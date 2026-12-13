@@ -13,7 +13,7 @@
 #   global            the mounts are made in init's namespace (visible to the whole phone) until stop or reboot.
 CTL_VERSION=1
 SELF="$0"
-BASE_DIR=/data/local/antigem
+BASE_DIR=/data/local/tealforge
 REGISTRY=$BASE_DIR/registry
 CPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 

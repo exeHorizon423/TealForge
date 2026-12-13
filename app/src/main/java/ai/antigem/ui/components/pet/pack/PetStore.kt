@@ -115,7 +115,7 @@ object PetStore {
         val p = path.trim('/').let { if (it.isEmpty()) "" else "$it/" }
         val key = "$owner/$r" + (if (ref != "HEAD" || p.isNotEmpty()) "@$ref/$p".trimEnd('/') else "")
         return Source(
-            key = key, name = if (builtIn) "AntiGem Pets" else "$owner/$r",
+            key = key, name = if (builtIn) "TealForge Pets" else "$owner/$r",
             rawRepo = "https://raw.githubusercontent.com/$owner/$r", ref = ref, path = p, baseUrl = null,
             page = "https://github.com/$owner/$r" + if (ref != "HEAD" || p.isNotEmpty()) "/tree/$ref/$p".trimEnd('/') else "",
             builtIn = builtIn
@@ -219,7 +219,7 @@ object PetStore {
     private fun parse(s: Source, text: String): List<Entry> {
         val o = JSONObject(text)
         if (o.optString("format") != INDEX_FORMAT) throw IllegalStateException("not a pet list (format must be $INDEX_FORMAT)")
-        if (o.optInt("format_version", 1) > 1) throw IllegalStateException("this list needs a newer AntiGem")
+        if (o.optInt("format_version", 1) > 1) throw IllegalStateException("this list needs a newer TealForge")
         val arr = o.optJSONArray("pets") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.mapNotNull { p -> runCatching { entry(s, p) }.getOrNull() }
             .distinctBy { it.id }
