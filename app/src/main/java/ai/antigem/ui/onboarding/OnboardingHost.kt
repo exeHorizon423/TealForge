@@ -60,7 +60,8 @@ fun OnboardingHost(
         if (finishing) return
         finishing = true
         FirstSetup.setLinux(linux)
-        ForgeNav.open()
+        // connecting to a server or PC opens its settings page, which must not be covered by the dashboard
+        if (linux == FirstSetup.Linux.SERVER || linux == FirstSetup.Linux.PC) ForgeNav.hide() else ForgeNav.open()
         scope.launch {
             // the pet, the second launcher icon and the other start-up questions stay off until chosen in Settings
             prefs.setGemmyEnabled(false)

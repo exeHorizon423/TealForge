@@ -5,6 +5,7 @@ import ai.antigem.data.local.LocalEnvironmentManager
 import ai.antigem.data.local.LocalServerManager
 import ai.antigem.data.local.LocalServerStatus
 import ai.antigem.data.preferences.AuthPreferences
+import ai.antigem.domain.model.AgentKind
 import ai.antigem.forge.ForgeNav
 import ai.antigem.forge.env.UbuntuProot
 import ai.antigem.ui.chat.ChatViewModel
@@ -76,6 +77,7 @@ fun DashboardScreen(viewModel: ChatViewModel) {
     val status by LocalServerManager.status.collectAsState()
     var installPrompt by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var chooseAgent by remember { mutableStateOf(false) }
     var logs by remember { mutableStateOf<List<String>?>(null) }
     var tools by remember { mutableStateOf<List<String>>(emptyList()) }
     var checking by remember { mutableStateOf(false) }
@@ -109,10 +111,7 @@ fun DashboardScreen(viewModel: ChatViewModel) {
             LocalEnvironmentManager.isUnsupported32BitDevice() -> message = "This Android is 32-bit: the local server cannot run on it."
             UbuntuProot.freeBytes(context) < 200L * 1024 * 1024 -> message = "Less than 200 MB of storage is free."
             !LocalServerManager.hasServerScript(context) -> message = "The server program is missing from this build."
-            !AgentPreferences.hasChosenSync(context) -> {
-                message = "Choose at least one AI agent first."
-                settings("AGENTS")
-            }
+            !AgentPreferences.hasChosenSync(context) -> chooseAgent = true
             else -> LocalServerManager.startServer(context)
         }
     }
@@ -183,6 +182,30 @@ fun DashboardScreen(viewModel: ChatViewModel) {
             }) { Text(if (checking) "Checking…" else "Check installed tools") }
         }
     }
+
+    if (chooseAgent) AlertDialog(
+        onDismissRequest = { chooseAgent = false },
+        title = { Text("Which agent should the server run?") },
+        text = {
+            Column {
+                Note("Pick one to start with. More can be turned on later under AI agents. Each agent is installed and signed in separately.")
+                listOf(
+                    AgentKind.CLAUDE to "Claude Code",
+                    AgentKind.CODEX to "OpenAI Codex CLI",
+                    AgentKind.OPENCODE to "OpenCode",
+                    AgentKind.DSH to "DeepSeek Harness",
+                    AgentKind.AGY to "Antigravity"
+                ).forEach { (kind, name) ->
+                    TextButton(onClick = {
+                        chooseAgent = false
+                        viewModel.applyAgents(setOf(kind))
+                        LocalServerManager.startServer(context)
+                    }) { Text(name) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { chooseAgent = false }) { Text("Cancel") } }
+    )
 
     installPrompt?.let { what ->
         AlertDialog(
