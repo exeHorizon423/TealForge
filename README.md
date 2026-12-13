@@ -79,7 +79,7 @@ may break when a vendor changes them. Each needs its own sign-in or API key.
 - Ten unit tests (Codex transcript, one Termux script test) fail in unmodified AntiGem too.
 
 ## Build
-GitHub Actions (`.github/workflows/build.yml`) builds on every push to `tealforge` and publishes a
+GitHub Actions (`.github/workflows/build.yml`) builds on every push to `standalone` and publishes a
 pre-release. Locally: JDK 21, the Go version in `agy_ide_bridge/go.mod`, Android SDK, then
 
     git submodule update --init termux-am termux-terminal-emulator

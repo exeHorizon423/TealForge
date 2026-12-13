@@ -2,7 +2,7 @@ name: Build TealForge APK
 
 on:
   push:
-    branches: [tealforge]
+    branches: [standalone]
   workflow_dispatch:
 
 permissions:
