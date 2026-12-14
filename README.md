@@ -76,3 +76,64 @@ not been built or tested.
 
 ## Licence
 GPL-3.0-or-later. See **[LICENSE](LICENSE)** and **[NOTICE.md](NOTICE.md)**
+
+
+
+<div align="center">
+
+# 📱 Application Preview
+
+**Explore the application interface and experience its features through the screenshots below.**
+
+</div>
+
+---
+
+## 📸 Screenshots
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <h3>Preview 01</h3>
+      <p><b>Home Screen</b></p>
+      <img src="screenshots/preview-01-home.png" width="100%" alt="Preview 01 - Home Screen"/>
+    </td>
+    <td align="center" width="50%">
+      <h3>Preview 02</h3>
+      <p><b>Dashboard</b></p>
+      <img src="screenshots/preview-02-dashboard.png" width="100%" alt="Preview 02 - Dashboard"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <h3>Preview 03</h3>
+      <p><b>Features</b></p>
+      <img src="screenshots/preview-03-features.png" width="100%" alt="Preview 03 - Features"/>
+    </td>
+    <td align="center" width="50%">
+      <h3>Preview 04</h3>
+      <p><b>Settings</b></p>
+      <img src="screenshots/preview-04-settings.png" width="100%" alt="Preview 04 - Settings"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <h3>Preview 05</h3>
+      <p><b>About Application</b></p>
+      <img src="screenshots/preview-05-about.png" width="70%" alt="Preview 05 - About Application"/>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+---
+
+<div align="center">
+
+**Thank you for exploring our project!**
+
+</div>
+
