@@ -102,7 +102,11 @@ object ApiAdapters {
         return h
     }
 
-    private fun base(p: ProviderConfig) = p.baseUrl.trim().trimEnd('/')
+    private fun base(p: ProviderConfig): String {
+        val url = p.baseUrl.trim().trimEnd('/')
+        // Anthropic paths start with /v1 themselves, while providers usually print their base URL with it
+        return if (p.format == ApiFormat.ANTHROPIC) url.removeSuffix("/v1") else url
+    }
 
     fun chat(p: ProviderConfig, turns: List<ChatTurn>): HttpSpec {
         val model = p.model.trim()

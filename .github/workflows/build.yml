@@ -44,9 +44,13 @@ jobs:
           ./gradlew :app:testDebugUnitTest --continue 2>&1 | tee ci/test.log
 
       - name: Collect APK
+        env:
+          TF_KEYSTORE_BASE64: ${{ secrets.TF_KEYSTORE_BASE64 }}
+          TF_KEY_PASSWORD: ${{ secrets.TF_KEY_PASSWORD }}
         run: |
           mkdir -p out
           cp app/build/outputs/apk/debug/*.apk out/
+          .github/scripts/sign.sh out/*.apk
           (cd out && sha256sum *.apk | tee SHA256SUMS)
 
       - uses: actions/upload-artifact@v4

@@ -144,6 +144,10 @@ func (m *Manager) loadProvidersLocked() providersFile {
 	if raw, err := os.ReadFile(m.providersPath()); err == nil {
 		_ = json.Unmarshal(raw, &f)
 	}
+	// providers saved by an earlier version may still end in /v1
+	for i := range f.Providers {
+		f.Providers[i].BaseURL = apiRoot(f.Providers[i].BaseURL)
+	}
 	if f.Sessions == nil {
 		f.Sessions = map[string]string{}
 	}
@@ -564,7 +568,16 @@ var (
 )
 
 // normalizeProvider validates and cleans the optional fields of p.
+// apiRoot is the base URL without a trailing /v1 or /v1/messages: most providers print their URL with /v1, while
+// Claude Code (and the calls here) add /v1/messages themselves.
+func apiRoot(base string) string {
+	base = strings.TrimRight(strings.TrimSpace(base), "/")
+	base = strings.TrimSuffix(base, "/v1/messages")
+	return strings.TrimRight(strings.TrimSuffix(base, "/v1"), "/")
+}
+
 func normalizeProvider(p *Provider) error {
+	p.BaseURL = apiRoot(p.BaseURL)
 	if p.AuthMode != authXAPIKey {
 		p.AuthMode = authBearer
 	}
