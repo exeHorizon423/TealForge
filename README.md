@@ -7,7 +7,7 @@ and your own AI API providers. TealForge is a modified version of
 [AntiGem](https://github.com/antigem/antigem) (GPL-3.0-or-later). See [NOTICE.md](NOTICE.md).
 
 **[Download the APK (1.0.0 test build)](https://github.com/exeHorizon423/antigem/releases/download/tealforge-build-6/TealForge-debug.apk)**
-· [All releases](https://github.com/exeHorizon423/antigem/releases)
+· **[All releases](https://github.com/exeHorizon423/antigem/releases)**
 
 **Status: test build. It compiles in CI, but it has not yet been run on a phone or emulator.**।
 
@@ -75,4 +75,4 @@ A release build needs your own `app/release.jks` and the variables `TF_STORE_PAS
 not been built or tested.
 
 ## Licence
-GPL-3.0-or-later. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+GPL-3.0-or-later. See **[LICENSE](LICENSE)** and **[NOTICE.md](NOTICE.md)**
