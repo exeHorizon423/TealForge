@@ -43,6 +43,15 @@ jobs:
           set -o pipefail
           ./gradlew :app:testDebugUnitTest --continue 2>&1 | tee ci/test.log
 
+      - name: Bridge tests
+        id: gotests
+        continue-on-error: true
+        working-directory: agy_ide_bridge
+        run: |
+          set -o pipefail
+          mkdir -p ../ci
+          go test ./pkg/claude/ 2>&1 | tee ../ci/go-test.log
+
       - name: Collect APK
         env:
           TF_KEYSTORE_BASE64: ${{ secrets.TF_KEYSTORE_BASE64 }}
@@ -74,9 +83,10 @@ jobs:
           JOB: ${{ job.status }}
         run: |
           mkdir -p /tmp/logs
-          { echo "sha=$GITHUB_SHA"; echo "run=${{ github.run_number }}"; echo "job=$JOB"; echo "tests=${{ steps.tests.outcome }}"; } > /tmp/logs/status.txt
+          { echo "sha=$GITHUB_SHA"; echo "run=${{ github.run_number }}"; echo "job=$JOB"; echo "tests=${{ steps.tests.outcome }}"; echo "bridge_tests=${{ steps.gotests.outcome }}"; } > /tmp/logs/status.txt
           [ -f ci/build.log ] && { grep -nE '^e:|FAILED|What went wrong|error:' ci/build.log | head -300 > /tmp/logs/errors.txt || true; tail -n 400 ci/build.log > /tmp/logs/build-tail.log; }
           [ -f ci/test.log ] && { grep -nE '^e:|FAILED|Tests? completed|What went wrong' ci/test.log | head -200 > /tmp/logs/test-summary.txt || true; }
+          [ -f ci/go-test.log ] && tail -n 100 ci/go-test.log > /tmp/logs/go-test.log
           [ -f out/SHA256SUMS ] && cp out/SHA256SUMS /tmp/logs/
           cd /tmp/logs
           git init -q -b ci-logs

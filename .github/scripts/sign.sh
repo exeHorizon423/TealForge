@@ -19,8 +19,12 @@ old=(--ks app/tealforge-debug.keystore --ks-key-alias androiddebugkey --ks-pass 
 new=(--ks "$work/key.p12" --ks-key-alias tealforge --ks-pass env:TF_KEY_PASSWORD)
 
 "$apksigner" rotate --out "$work/lineage" --old-signer "${old[@]}" --new-signer "${new[@]}"
+# build-tools 33 and newer would otherwise use the rotated key only from Android 13 on
+rotation=()
+if "$apksigner" sign --help 2>&1 | grep -q -- --rotation-min-sdk-version; then rotation=(--rotation-min-sdk-version 28); fi
+
 for apk in "$@"; do
-  "$apksigner" sign --lineage "$work/lineage" --rotation-min-sdk-version 28 "${old[@]}" --next-signer "${new[@]}" "$apk"
+  "$apksigner" sign --lineage "$work/lineage" "${rotation[@]}" "${old[@]}" --next-signer "${new[@]}" "$apk"
   "$apksigner" verify --print-certs "$apk"
   rm -f "$apk.idsig"
 done

@@ -1,10 +1,10 @@
 {
-  "version_code": 200,
-  "version_name": "1.0.0",
+  "version_code": 201,
+  "version_name": "1.0.1",
   "min_supported_version_code": 2,
   "changelog": [
-    "First TealForge IDE test build, based on AntiGem 2.0.9-beta.4",
-    "New dashboard, custom API providers, environment manager and Ubuntu under PRoot"
+    "Custom providers: a base URL ending in /v1 works, and the model list is fetched by itself",
+    "All permissions are asked for on first launch"
   ],
   "is_critical": false
 }
