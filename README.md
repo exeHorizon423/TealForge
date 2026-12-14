@@ -23,8 +23,10 @@ TealForge হলো Android ফোনের জন্য একটা AI ডে�
 
 1. ওপরের **Download the APK** লিঙ্কে চাপুন (প্রায় ৭৯ MB)।
 2. খোলার সময় Android অনুমতি চাইলে "Install unknown apps" চালু করুন।
-3. প্রথমবার **Explore the app** বেছে নিলে কোনো লিনাক্স ডাউনলোড হবে না।
-4. লিনাক্স লাগলে ড্যাশবোর্ডের **Environments** থেকে ইনস্টল করুন।
+3. প্রথমবার খুললে অ্যাপ সব পারমিশন চাইবে: স্টোরেজ, মাইক্রোফোন, ক্যামেরা, নোটিফিকেশন, ব্যাকগ্রাউন্ডে চলা,
+   অন্য অ্যাপের ওপরে দেখানো আর APK ইনস্টল। Xiaomi ফোনে সেটিংস থেকে **Autostart**-ও চালু করুন।
+4. **Explore the app** বেছে নিলে কোনো লিনাক্স ডাউনলোড হবে না।
+5. লিনাক্স লাগলে ড্যাশবোর্ডের **Environments** থেকে ইনস্টল করুন।
 
 > এটা টেস্ট বিল্ড। এখনো কোনো ফোনে চালিয়ে দেখা হয়নি।
 
@@ -44,7 +46,9 @@ Redmi 7: the chip is 64-bit, but some custom ROMs run 32-bit Android. The dashbo
 *Runtime status* card shows which one yours is (`arm64-v8a` is needed for Linux).
 
 ## Features
-- First launch: welcome, optional notifications, then *Explore the app* or *Install Linux*
+- First launch: welcome, then a permission page that asks for storage, microphone, camera,
+  notifications, running in the background, display over other apps and installing apps (each can
+  be refused), then *Explore the app* or *Install Linux*
 - Dashboard: server start/stop/logs ("Running" only when the server answers), agents, APIs,
   environments, terminal, projects, editor, Git, device and tool status
 - API providers: OpenAI-compatible, Anthropic-compatible, Gemini and Ollama adapters; presets for

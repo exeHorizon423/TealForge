@@ -5,11 +5,11 @@ import ai.antigem.data.preferences.TerminalLauncherManager
 import ai.antigem.data.updater.AppUpdateInfo
 import ai.antigem.ui.chat.ChatViewModel
 import ai.antigem.ui.components.AppIconImage
-import ai.antigem.ui.components.rememberAppPermissionsState
 import ai.antigem.forge.ForgeNav
 import ai.antigem.forge.ui.ForgeCard
 import ai.antigem.forge.ui.ForgePage
 import ai.antigem.forge.ui.Note
+import ai.antigem.forge.ui.PermissionsStep
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -38,9 +38,8 @@ enum class SetupStep(val number: Int) { WELCOME(0), PERMISSIONS(1), LINUX(2), SE
 private const val TOTAL_STEPS = 5
 
 /**
- * TealForge's first launch: welcome, notifications (optional), then "Explore the app" or "Install Linux environment".
- * No quiz, no agent choice and nothing is downloaded unless the second choice is taken. Storage and microphone access
- * are asked for when a feature first needs them.
+ * TealForge's first launch: welcome, all permissions (each may be refused), then "Explore the app" or "Install Linux environment".
+ * No quiz, no agent choice and nothing is downloaded unless the second choice is taken.
  */
 @Composable
 fun OnboardingHost(
@@ -80,15 +79,10 @@ fun OnboardingHost(
     }
 
     when (step) {
-        SetupStep.PERMISSIONS -> ForgePage("Notifications", { step = SetupStep.WELCOME }) {
-            val state = rememberAppPermissionsState()
-            Note("TealForge uses notifications to show that the server or a download is running. You can skip this.")
-            Note("Storage and microphone access are asked for only when you use a feature that needs them.")
-            if (!state.notification) Button(onClick = { state.requestNotification() }, modifier = Modifier.fillMaxWidth()) { Text("Allow notifications") }
-            OutlinedButton(onClick = { step = SetupStep.DONE }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (state.notification) "Continue" else "Not now")
-            }
-        }
+        SetupStep.PERMISSIONS -> PermissionsStep(
+            onBack = { step = SetupStep.WELCOME },
+            onContinue = { step = SetupStep.DONE }
+        )
 
         SetupStep.DONE -> ForgePage("How do you want to start?", { step = SetupStep.PERMISSIONS }) {
             ForgeCard("Explore the app") {
