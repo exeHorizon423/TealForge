@@ -53,13 +53,11 @@ jobs:
           go test ./pkg/claude/ 2>&1 | tee ../ci/go-test.log
 
       - name: Collect APK
-        env:
-          TF_KEYSTORE_BASE64: ${{ secrets.TF_KEYSTORE_BASE64 }}
-          TF_KEY_PASSWORD: ${{ secrets.TF_KEY_PASSWORD }}
+        # The APK keeps Gradle's signature with the public test key. Re-signing with a rotated private key
+        # (.github/scripts/sign.sh) gave an APK that the owner's Android 10 phone refused to install.
         run: |
           mkdir -p out
           cp app/build/outputs/apk/debug/*.apk out/
-          .github/scripts/sign.sh out/*.apk
           (cd out && sha256sum *.apk | tee SHA256SUMS)
 
       - uses: actions/upload-artifact@v4
