@@ -71,7 +71,11 @@ func fetchProviderModelsRaw(ctx context.Context, p Provider, freeOnly bool) ([]P
 		listURL = openRouterModelsURL
 	}
 	if listURL == "" {
-		return nil, nil, errors.New("set the provider's models URL first")
+		if p.BaseURL == "" {
+			return nil, nil, errors.New("set the provider's base URL first")
+		}
+		// the usual place of the list, so a models URL is only needed where a provider keeps it elsewhere
+		listURL = apiRoot(p.BaseURL) + "/v1/models"
 	}
 	mp := p.ModelsMap
 	if mp == nil {

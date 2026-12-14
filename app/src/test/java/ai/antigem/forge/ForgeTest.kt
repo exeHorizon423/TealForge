@@ -20,6 +20,10 @@ class ForgeTest {
     private val hi = listOf(ChatTurn(true, "hi"))
 
     @Test fun openAiRequest() {
+        assertEquals(
+            "https://api.example.com/v1/messages",
+            ApiAdapters.chat(provider(ApiFormat.ANTHROPIC, "https://api.example.com/v1"), hi).url
+        )
         val s = ApiAdapters.chat(provider(ApiFormat.OPENAI, "https://api.example.com/v1/"), hi)
         assertEquals("https://api.example.com/v1/chat/completions", s.url)
         assertEquals("Bearer sk-secret123", s.headers["Authorization"])

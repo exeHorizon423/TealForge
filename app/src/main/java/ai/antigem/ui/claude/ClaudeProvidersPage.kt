@@ -1,5 +1,6 @@
 package ai.antigem.ui.claude
 
+import kotlinx.coroutines.delay
 import ai.antigem.data.clipboard.SafeClipboard
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -573,6 +574,15 @@ private fun ProviderEditor(
         }
     }
 
+    // a new provider's models are listed by themselves once the key is in; only the key starts this, so it is never
+    // sent to a half-typed address
+    LaunchedEffect(key) {
+        if (isNew && models.isEmpty() && key.trim().length >= 16 && baseUrl.trim().startsWith("https://")) {
+            delay(1200)
+            if (!fetching && fetched == null) runFetch()
+        }
+    }
+
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
@@ -632,7 +642,11 @@ private fun ProviderEditor(
                             fontSize = 11.sp, color = muted
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedButton(enabled = !testing && baseUrl.isNotBlank(), onClick = { runTest(models.firstOrNull()?.id ?: newModel.trim()) }) {
+                            OutlinedButton(enabled = !testing && baseUrl.isNotBlank(), onClick = {
+                                val model = models.firstOrNull()?.id ?: newModel.trim()
+                                // no model yet: get the provider's list to pick from instead of failing
+                                if (model.isBlank()) runFetch() else runTest(model)
+                            }) {
                                 Icon(Icons.Outlined.NetworkCheck, null, Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(L.claude.providers.testConnection)
@@ -661,7 +675,7 @@ private fun ProviderEditor(
                                 Text(L.claude.providers.onlyFreeModelsThatCanCall, fontSize = 12.5.sp)
                             }
                         }
-                        val canFetch = openRouter || modelsUrl.isNotBlank()
+                        val canFetch = baseUrl.isNotBlank()
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedButton(enabled = canFetch && !fetching && baseUrl.isNotBlank(), onClick = { runFetch() }) {
                                 Icon(Icons.Outlined.CloudDownload, null, Modifier.size(16.dp))
